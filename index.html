@@ -6,7 +6,7 @@
     <title>SmartBooking - Επαγγελματική Κράτηση</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #e9ecef; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
-        .booking-card { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        .booking-card { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 520px; }
         h2 { text-align: center; color: #2c3e50; margin-bottom: 25px; font-size: 24px;}
         .form-row { display: flex; gap: 10px; margin-top: 15px; }
         .form-row > div { flex: 1; }
@@ -14,11 +14,12 @@
         input, select, textarea { width: 100%; padding: 12px; border: 2px solid #ecf0f1; border-radius: 8px; font-size: 15px; transition: border-color 0.3s; box-sizing: border-box; background: #f8f9fa; }
         input:focus, select:focus, textarea:focus { border-color: #3498db; outline: none; background: white;}
         .full-width { margin-top: 15px; }
-        
-        /* Το στυλ για τα κρυφά δυναμικά πάνελς */
+
         .dynamic-panel { display: none; background: #f4f6f7; padding: 15px; border-radius: 8px; margin-top: 20px; border-left: 4px solid #e67e22; animation: fadeIn 0.4s; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
         .panel-title { font-size: 14px; font-weight: bold; color: #d35400; margin-bottom: 10px; }
+
+        .pro-box { display: none; background: #ebf5fb; padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #2980b9; }
 
         button { width: 100%; padding: 15px; margin-top: 30px; background-color: #2980b9; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.3s; }
         button:hover { background-color: #2471a3; }
@@ -32,13 +33,21 @@
 <body>
 
     <div class="booking-card">
+
+        <a href="home.html" style="display: inline-block; margin-bottom: 15px; text-decoration: none; color: #2980b9; font-weight: bold; font-size: 14px; background: #ebf5fb; padding: 8px 14px; border-radius: 8px; transition: 0.2s;">
+            &larr; Επιστροφή στην Αρχική
+        </a>
         <h2>Κλείστε το Ραντεβού σας</h2>
-        
+
         <div class="form-row">
             <div><label>Όνομα</label><input type="text" id="firstName" placeholder="π.χ. Γιώργος" required></div>
             <div><label>Επώνυμο</label><input type="text" id="lastName" placeholder="π.χ. Παππάς" required></div>
         </div>
-        <div class="full-width"><label>Email</label><input type="email" id="email" placeholder="giorgos@example.com" required></div>
+
+        <div class="form-row">
+            <div><label>Email</label><input type="email" id="email" placeholder="giorgos@example.com" required></div>
+            <div><label>Τηλέφωνο Πελάτη</label><input type="tel" id="phone" placeholder="π.χ. 6971234567" required></div>
+        </div>
 
         <div class="form-row">
             <div>
@@ -54,23 +63,19 @@
             <div><label>Ημερομηνία & Ώρα</label><input type="datetime-local" id="bookingDate" required></div>
         </div>
 
-      <div id="panel-doctor" class="dynamic-panel">
-            <div class="panel-title">🩺 Ιατρικές Πληροφορίες</div>
-            
-            <div class="full-width" style="margin-bottom: 15px;">
-                <label>Ειδικότητα Γιατρού</label>
-                <select id="docSpecialty">
-                    <option value="Καρδιολόγος">Καρδιολόγος</option>
-                    <option value="Παιδίατρος">Παιδίατρος</option>
-                    <option value="Παθολόγος">Παθολόγος</option>
-                    <option value="Ουρολόγος">Ουρολόγος</option>
-                    <option value="Ψυχολόγος">Ψυχολόγος</option>
-                    <option value="Γυναικολόγος">Γυναικολόγος</option>
-                </select>
-            </div>
+        <!-- Δυναμική Επιλογή Εγγεγραμμένου Επαγγελματία -->
+        <div id="professional-container" class="pro-box">
+            <label>Επιλέξτε Επαγγελματία / Κατάστημα</label>
+            <select id="professionalSelect">
+                <option value="">Φόρτωση επαγγελματιών...</option>
+            </select>
+        </div>
 
-            <label>Κύρια Συμπτώματα</label>
-            <input type="text" id="docSymptoms" placeholder="π.χ. Πυρετός, Πόνος στο στήθος">
+        <!-- Στο Ιατρείο ο πελάτης γράφει ΜΟΝΟ τα συμπτώματα (η ειδικότητα έρχεται αυτόματα από τον Γιατρό!) -->
+        <div id="panel-doctor" class="dynamic-panel">
+            <div class="panel-title">🩺 Ιατρικές Πληροφορίες</div>
+            <label>Κύρια Συμπτώματα / Λόγος Επίσκεψης</label>
+            <input type="text" id="docSymptoms" placeholder="π.χ. Πυρετός, Πόνος στο στήθος, Τακτικός έλεγχος">
         </div>
 
         <div id="panel-tavern" class="dynamic-panel">
@@ -81,7 +86,7 @@
                     <label>Επιλογή Τραπεζιού</label>
                     <select id="tavLocation">
                         <option value="Αδιάφορο">Αδιάφορο</option>
-                        <option value="window">Δίπλα στο παράθυρο</option>
+                        <option value="Δίπλα στο παράθυρο">Δίπλα στο παράθυρο</option>
                         <option value="Έξω (Αυλή)">Έξω (Αυλή)</option>
                     </select>
                 </div>
@@ -112,7 +117,7 @@
             <label>Περιγραφή Προβλήματος</label>
             <input type="text" id="mechProblem" placeholder="π.χ. Αλλαγή λαδιών, περίεργος θόρυβος στον κινητήρα">
         </div>
-        
+
         <div class="full-width">
             <label>Γενικές Σημειώσεις / Αλλεργίες</label>
             <textarea id="dynamicNotes" rows="2" placeholder="Γράψτε εδώ τυχόν αλλεργίες ή ειδικές απαιτήσεις..."></textarea>
@@ -126,70 +131,145 @@
     </div>
 
     <script>
-        // Συνάρτηση που κρύβει όλα τα πάνελ και εμφανίζει μόνο το σωστό!
+        const serviceCategoryMap = {
+            "1": "Ιατρείο",
+            "2": "Ταβέρνα",
+            "3": "Ξενοδοχείο",
+            "4": "Συνεργείο"
+        };
+
+        async function loadProfessionals(category) {
+            const container = document.getElementById('professional-container');
+            const select = document.getElementById('professionalSelect');
+
+            if (!category) {
+                container.style.display = 'none';
+                return;
+            }
+
+            container.style.display = 'block';
+            select.innerHTML = '<option value="" data-id="">Φόρτωση επαγγελματιών...</option>';
+
+            try {
+                const res = await fetch(`http://localhost:8080/users/professionals?profession=${encodeURIComponent(category)}`);
+                const pros = await res.json();
+                select.innerHTML = '';
+
+                if (pros.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = "";
+                    opt.dataset.id = "";
+                    opt.textContent = "Δεν υπάρχουν διαθέσιμοι επαγγελματίες σε αυτή την κατηγορία";
+                    select.appendChild(opt);
+                } else {
+                    pros.forEach(p => {
+                        const phoneInfo = p.phone ? ` - Τηλ: ${p.phone}` : '';
+                        const fullLabel = `${p.firstName} ${p.lastName}${phoneInfo}`;
+                        const opt = document.createElement('option');
+                        opt.value = fullLabel;
+                        opt.textContent = fullLabel;
+                        opt.dataset.id = p.id; // Αποθήκευση του πραγματικού ID επαγγελματία (Multi-Tenancy)
+
+                        // Εξάγουμε αυτόματα την ειδικότητα μέσα από την παρένθεση του επωνύμου (π.χ. "(Καρδιολόγος)")
+                        const match = p.lastName ? p.lastName.match(/\(([^)]+)\)/) : null;
+                        opt.dataset.specialty = match ? match[1] : "Ιατρός";
+
+                        select.appendChild(opt);
+                    });
+                }
+            } catch (e) {
+                select.innerHTML = '<option value="" data-id="">Σφάλμα φόρτωσης επαγγελματιών</option>';
+            }
+        }
+
         function toggleDynamicPanels() {
-            // Κρύβουμε όλα τα πάνελ
             document.getElementById('panel-doctor').style.display = 'none';
             document.getElementById('panel-tavern').style.display = 'none';
             document.getElementById('panel-hotel').style.display = 'none';
             document.getElementById('panel-mechanic').style.display = 'none';
 
-            // Βρίσκουμε τι επέλεξε ο χρήστης
             const service = document.getElementById('serviceId').value;
-            
-            // Εμφανίζουμε το σωστό
-            if(service === "1") document.getElementById('panel-doctor').style.display = 'block';
-            if(service === "2") document.getElementById('panel-tavern').style.display = 'block';
-            if(service === "3") document.getElementById('panel-hotel').style.display = 'block';
-            if(service === "4") document.getElementById('panel-mechanic').style.display = 'block';
+
+            if (service === "1") document.getElementById('panel-doctor').style.display = 'block';
+            if (service === "2") document.getElementById('panel-tavern').style.display = 'block';
+            if (service === "3") document.getElementById('panel-hotel').style.display = 'block';
+            if (service === "4") document.getElementById('panel-mechanic').style.display = 'block';
+
+            loadProfessionals(serviceCategoryMap[service]);
         }
 
         async function submitFullBooking() {
             document.getElementById("successMessage").style.display = "none";
             document.getElementById("errorMessage").style.display = "none";
 
-
-
-const fName = document.getElementById("firstName").value.trim();
+            const fName = document.getElementById("firstName").value.trim();
             const lName = document.getElementById("lastName").value.trim();
             const email = document.getElementById("email").value.trim();
+            const phone = document.getElementById("phone").value.trim();
             const bDate = document.getElementById("bookingDate").value;
             const selectedServiceId = document.getElementById("serviceId").value;
 
-            // Αν έστω και ένα από τα παραπάνω είναι άδειο, σταματάμε τα πάντα!
-            if(!fName || !lName || !email || !bDate || !selectedServiceId) {
-                alert("⚠️ Παρακαλώ συμπληρώστε όλα τα βασικά πεδία (Όνομα, Επώνυμο, Email, Υπηρεσία, Ημερομηνία) πριν προχωρήσετε!");
-                return; // Κόβει την εκτέλεση εδώ, δεν στέλνει τίποτα στο Spring Boot!
+            if (!fName || !lName || !email || !phone || !bDate || !selectedServiceId) {
+                alert("⚠️ Παρακαλώ συμπληρώστε όλα τα βασικά πεδία (Όνομα, Επώνυμο, Email, Τηλέφωνο, Υπηρεσία, Ημερομηνία)!");
+                return;
+            }
+
+            // Έλεγχος ("Φρουρός") ότι έχει επιλεγεί υπαρκτός εγγεγραμμένος επαγγελματίας με έγκυρο ID
+            const proSelect = document.getElementById("professionalSelect");
+            const selectedOpt = proSelect.options[proSelect.selectedIndex];
+            const selectedProId = selectedOpt ? selectedOpt.dataset.id : "";
+
+            if (!selectedProId) {
+                alert("⚠️ Παρακαλώ επιλέξτε έναν διαθέσιμο επαγγελματία πριν ολοκληρώσετε την κράτηση!");
+                return;
             }
 
             document.getElementById("loadingText").style.display = "block";
             document.getElementById("submitBtn").disabled = true;
 
             try {
-                // ΒΗΜΑ 1: ΔΗΜΙΟΥΡΓΙΑ ΠΕΛΑΤΗ
                 const userPayload = {
-                    firstName: document.getElementById("firstName").value,
-                    lastName: document.getElementById("lastName").value,
-                    email: document.getElementById("email").value
+                    firstName: fName,
+                    lastName: lName,
+                    email: email,
+                    phone: phone
                 };
-                const userResponse = await fetch('http://localhost:8080/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(userPayload) });
-                if (!userResponse.ok) throw new Error("Σφάλμα στη δημιουργία Πελάτη (Μήπως υπάρχει ήδη το email;)");
+                const userResponse = await fetch('http://localhost:8080/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userPayload)
+                });
+               if (!userResponse.ok) {
+                    const userErr = await userResponse.text();
+                    throw new Error(userErr || "Σφάλμα στην καταχώρηση στοιχείων πελάτη");
+                }
                 const newUserId = (await userResponse.json()).id;
 
-                // ΒΗΜΑ 2: ΔΗΜΙΟΥΡΓΙΑ ΚΡΑΤΗΣΗΣ
-                const dateTimeStr = document.getElementById("bookingDate").value + ":00"; 
-                const bookingPayload = { user: { id: newUserId }, service: { id: parseInt(selectedServiceId) }, bookingDatetime: dateTimeStr, status: "PENDING" };
-                const bookingResponse = await fetch('http://localhost:8080/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bookingPayload) });
-                if (!bookingResponse.ok) throw new Error("Σφάλμα στη δημιουργία Κράτησης");
+                const dateTimeStr = bDate + ":00";
+                const bookingPayload = {
+                    userId: newUserId,
+                    serviceId: parseInt(selectedServiceId, 10),
+                    professionalId: parseInt(selectedProId, 10),
+                    bookingDatetime: dateTimeStr
+                };
+                const bookingResponse = await fetch('http://localhost:8080/bookings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bookingPayload)
+                });
+                if (!bookingResponse.ok) {
+                    const errMsg = await bookingResponse.text();
+                    throw new Error(errMsg || "Σφάλμα στη δημιουργία Κράτησης");
+                }
                 const newBookingId = (await bookingResponse.json()).id;
 
-                // ΒΗΜΑ 3: Η ΜΑΓΕΙΑ ΤΩΝ ΔΥΝΑΜΙΚΩΝ ΔΕΔΟΜΕΝΩΝ
                 let customData = {};
-                
-                // Ανάλογα με την υπηρεσία, συλλέγουμε τα δεδομένα από τα αντίστοιχα πεδία!
-              // Ανάλογα με την υπηρεσία, συλλέγουμε τα δεδομένα
+                customData.customer_phone = phone;
+                customData.selected_professional = proSelect.value;
+
                 if (selectedServiceId === "1") {
-                    customData.doctor_specialty = document.getElementById("docSpecialty").value; // ΝΕΑ ΓΡΑΜΜΗ!
+                    // Η ειδικότητα παίρνεται ΑΥΤΟΜΑΤΑ από τον επιλεγμένο γιατρό!
+                    customData.doctor_specialty = (selectedOpt && selectedOpt.dataset.specialty) ? selectedOpt.dataset.specialty : "Ιατρός";
                     customData.symptoms = document.getElementById("docSymptoms").value;
                 } else if (selectedServiceId === "2") {
                     customData.guests = document.getElementById("tavGuests").value;
@@ -197,33 +277,34 @@ const fName = document.getElementById("firstName").value.trim();
                 } else if (selectedServiceId === "3") {
                     customData.guests = document.getElementById("hotGuests").value;
                     customData.room_type = document.getElementById("hotRoomType").value;
-                    customData.stay_duration = document.getElementById("hotStayDuration").value; // ΝΕΑ ΓΡΑΜΜΗ!
+                    customData.stay_duration = document.getElementById("hotStayDuration").value;
                 } else if (selectedServiceId === "4") {
                     customData.car_problem = document.getElementById("mechProblem").value;
                 }
 
-                // Προσθέτουμε και τις γενικές σημειώσεις/αλλεργίες (αν έγραψε κάτι)
-                const generalNotes = document.getElementById("dynamicNotes").value;
-                if(generalNotes.trim() !== "") {
+                const generalNotes = document.getElementById("dynamicNotes").value.trim();
+                if (generalNotes !== "") {
                     customData.general_notes = generalNotes;
                 }
 
-                const detailsPayload = {
-                    booking: { id: newBookingId },
-                    preferences: customData, // Στέλνουμε όλο το "πακέτο" δυναμικών δεδομένων
-                    diagnosticsNotes: null
+               const detailsPayload = {
+                    bookingId: newBookingId,
+                    preferences: customData
                 };
 
-                const detailsResponse = await fetch('http://localhost:8080/booking-details', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(detailsPayload) });
+                const detailsResponse = await fetch('http://localhost:8080/booking-details', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(detailsPayload)
+                });
                 if (!detailsResponse.ok) throw new Error("Σφάλμα στην αποθήκευση Σημειώσεων");
 
-                // ΕΠΙΤΥΧΙΑ!
                 document.getElementById("loadingText").style.display = "none";
                 document.getElementById("successMessage").style.display = "block";
                 document.getElementById("submitBtn").disabled = false;
                 document.querySelectorAll("input, textarea").forEach(el => el.value = "");
                 document.getElementById("serviceId").value = "";
-                toggleDynamicPanels(); // Κρύβουμε πάλι τα πάνελς
+                toggleDynamicPanels();
 
             } catch (error) {
                 console.error(error);

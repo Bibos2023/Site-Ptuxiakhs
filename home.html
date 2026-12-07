@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBooking - Κεντρική Πύλη Κρατήσεων</title>
+    <style>
+        :root {
+            --bg-color: #e9ecef;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #7f8c8d;
+            --nav-bg: #ffffff;
+            --border-color: #ecf0f1;
+            --accent-blue: #2980b9;
+            --accent-green: #27ae60;
+            --accent-orange: #e67e22;
+            --support-bg: #ebf5fb;
+        }
+
+        body.dark-mode {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --nav-bg: #1e293b;
+            --border-color: #334155;
+            --support-bg: #1e3a5f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background-color: var(--nav-bg);
+            padding: 15px 30px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: #3498db;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .support-badge {
+            background-color: var(--support-bg);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+        }
+
+        .settings-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .settings-btn:hover { background-color: #2980b9; }
+
+        /* Κεντρικό Περιεχόμενο */
+        .main-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .hero h1 { font-size: 34px; margin-bottom: 10px; }
+        .hero p { font-size: 17px; color: var(--text-muted); max-width: 650px; margin: 0 auto; }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .portal-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px 25px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+            transition: transform 0.25s, box-shadow 0.25s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .portal-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+        }
+
+        .card-icon { font-size: 46px; margin-bottom: 15px; }
+        .portal-card h3 { margin: 10px 0; font-size: 20px; }
+        .portal-card p { color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 25px; }
+
+        .card-btn {
+            display: inline-block;
+            padding: 13px 20px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+            transition: opacity 0.2s;
+        }
+        .card-btn:hover { opacity: 0.9; }
+        .btn-blue { background-color: var(--accent-blue); }
+        .btn-orange { background-color: var(--accent-orange); }
+        .btn-green { background-color: var(--accent-green); }
+
+        /* Πλαίσιο Εξυπηρέτησης Πελατών */
+        .support-section {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-left: 5px solid #3498db;
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .support-section h3 { margin: 0 0 8px 0; }
+        .support-section p { margin: 0; color: var(--text-muted); font-size: 14px; }
+        .support-phone-box {
+            background: var(--support-bg);
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-box {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .modal-header h3 { margin: 0; }
+        .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-main); }
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+        .theme-toggle-btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 2px solid #3498db;
+            background: transparent;
+            color: var(--text-main);
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="home.html" class="logo">📅 SmartBooking</a>
+        <div class="nav-right">
+            <div class="support-badge">🎧 Εξυπηρέτηση Πελατών: <strong>210 123 4567</strong></div>
+            <button class="settings-btn" onclick="openSettings()">⚙️ Ρυθμίσεις</button>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="hero">
+            <h1>Καλώς ήρθατε στο SmartBooking</h1>
+            <p>Η ολοκληρωμένη Multi-tenant πλατφόρμα κρατήσεων για Ιατρεία, Εστιατόρια, Ξενοδοχεία και Συνεργεία Οχημάτων.</p>
+        </div>
+
+        <div class="cards-grid">
+            <div class="portal-card">
+                <div>
+                    <div class="card-icon">📅</div>
+                    <h3>Κλείστε Ραντεβού</h3>
+                    <p>Επιλέξτε υπηρεσία και επαγγελματία, δείτε τα στοιχεία επικοινωνίας και κλείστε το ραντεβού σας online.</p>
+                </div>
+                <a href="index.html" class="card-btn btn-blue">Νέα Κράτηση &rarr;</a>
+            </div>
+
+            <div class="portal-card">
+                <div>
+                    <div class="card-icon">🔍</div>
+                    <h3>Οι Κρατήσεις μου</h3>
+                    <p>Συνδεθείτε με το Email και το Τηλέφωνό σας για να δείτε τα ενεργά ραντεβού σας ή να ακυρώσετε κάποια κράτηση.</p>
+                </div>
+                <a href="my-bookings.html" class="card-btn btn-orange">Προβολή & Ακύρωση &rarr;</a>
+            </div>
+
+            <div class="portal-card">
+                <div>
+                    <div class="card-icon">👨‍💼</div>
+                    <h3>Εγγραφή Επαγγελματία</h3>
+                    <p>Έχετε επιχείρηση; Δημιουργήστε λογαριασμό διαχειριστή και διαχειριστείτε τους πελάτες σας από το Android App.</p>
+                </div>
+                <a href="admin-register.html" class="card-btn btn-green">Εγγραφή Συνεργάτη &rarr;</a>
+            </div>
+        </div>
+
+        <div class="support-section">
+            <div>
+                <h3>💬 Χρειάζεστε Βοήθεια ή Τεχνική Υποστήριξη;</h3>
+                <p>Η ομάδα εξυπηρέτησης πελατών του SmartBooking είναι δίπλα σας καθημερινά (08:00 - 22:00) για οποιοδήποτε ζήτημα κράτησης.</p>
+            </div>
+            <div class="support-phone-box">
+                📞 210 123 4567 &nbsp;|&nbsp; ✉️ support@smartbooking.gr
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>⚙️ Ρυθμίσεις Πλατφόρμας</h3>
+                <button class="close-btn" onclick="closeSettings()">&times;</button>
+            </div>
+            <div class="setting-row">
+                <span>Θέμα Εμφάνισης (Day / Night)</span>
+                <button id="themeBtn" class="theme-toggle-btn" onclick="toggleTheme()">🌙 Night Mode</button>
+            </div>
+            <div class="setting-row" style="font-size: 13px; color: var(--text-muted); font-weight: normal;">
+                <span>Η επιλογή θέματος αποθηκεύεται αυτόματα και εφαρμόζεται σε όλες τις σελίδες του SmartBooking.</span>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 SmartBooking Platform - Πτυχιακή Εργασία | Τηλ. Εξυπηρέτησης: 210 123 4567
+    </footer>
+
+    <script>
+        function applySavedTheme() {
+            const savedTheme = localStorage.getItem('smartbooking_theme');
+            const themeBtn = document.getElementById('themeBtn');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                if (themeBtn) themeBtn.innerText = '☀️ Day Mode';
+            } else {
+                document.body.classList.remove('dark-mode');
+                if (themeBtn) themeBtn.innerText = '🌙 Night Mode';
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('smartbooking_theme', isDark ? 'dark' : 'light');
+            applySavedTheme();
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').style.display = 'flex';
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        applySavedTheme();
+    </script>
+<style>
+    body { padding-top: 75px !important; transition: background-color 0.3s, color 0.3s; }
+    .sb-topbar {
+        position: fixed; top: 0; left: 0; right: 0; height: 55px;
+        background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 0 25px; z-index: 9999; font-family: 'Segoe UI', sans-serif;
+    }
+    .sb-home-link {
+        text-decoration: none; color: #2980b9; font-weight: bold; font-size: 15px;
+        background: #ebf5fb; padding: 8px 14px; border-radius: 8px;
+    }
+    .sb-support { font-size: 14px; color: #2c3e50; font-weight: 600; }
+    .sb-theme-btn {
+        background: #34495e; color: white; border: none; padding: 8px 14px;
+        border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px;
+    }
+
+    body.dark-mode { background-color: #0f172a !important; color: #f8fafc !important; }
+    body.dark-mode .sb-topbar { background: #1e293b; box-shadow: 0 2px 10px rgba(0,0,0,0.4); }
+    body.dark-mode .sb-home-link { background: #334155; color: #38bdf8; }
+    body.dark-mode .sb-support { color: #e2e8f0; }
+    body.dark-mode .booking-card,
+    body.dark-mode .register-card,
+    body.dark-mode .container-card {
+        background-color: #1e293b !important; color: #f8fafc !important;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4) !important;
+    }
+    body.dark-mode h2, body.dark-mode h4 { color: #f8fafc !important; }
+    body.dark-mode label, body.dark-mode p.subtitle, body.dark-mode .booking-info p { color: #cbd5e1 !important; }
+    body.dark-mode input, body.dark-mode select, body.dark-mode textarea {
+        background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important;
+    }
+    body.dark-mode .dynamic-panel,
+    body.dark-mode .pro-box,
+    body.dark-mode .specialty-box,
+    body.dark-mode .booking-item,
+    body.dark-mode .empty-msg {
+        background-color: #0f172a !important; color: #f8fafc !important; border-color: #38bdf8 !important;
+    }
+</style>
+
+<div class="sb-topbar">
+    <a href="home.html" class="sb-home-link">🏠 Αρχική Πύλη</a>
+    <div class="sb-support">🎧 Εξυπηρέτηση Πελατών: <strong>210 123 4567</strong></div>
+    <button id="sbThemeToggle" class="sb-theme-btn" onclick="toggleGlobalTheme()">🌙 Night Mode</button>
+</div>
+
+<script>
+    function syncGlobalTheme() {
+        const isDark = localStorage.getItem('smartbooking_theme') === 'dark';
+        document.body.classList.toggle('dark-mode', isDark);
+        const btn = document.getElementById('sbThemeToggle');
+        if (btn) btn.innerText = isDark ? '☀️ Day Mode' : '🌙 Night Mode';
+    }
+    function toggleGlobalTheme() {
+        const isDark = !document.body.classList.contains('dark-mode');
+        localStorage.setItem('smartbooking_theme', isDark ? 'dark' : 'light');
+        syncGlobalTheme();
+    }
+    syncGlobalTheme();
+</script>
+</body>
+</html>

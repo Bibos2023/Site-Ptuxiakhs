@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBooking - Εγγραφή Επαγγελματία</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #e9ecef; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .register-card { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 480px; }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 10px; font-size: 24px; }
+        p.subtitle { text-align: center; color: #7f8c8d; font-size: 14px; margin-bottom: 25px; }
+        .form-row { display: flex; gap: 10px; margin-top: 15px; }
+        .form-row > div { flex: 1; }
+        .full-width { margin-top: 15px; }
+        label { font-size: 13px; font-weight: 600; color: #7f8c8d; text-transform: uppercase; margin-bottom: 5px; display: block; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #ecf0f1; border-radius: 8px; font-size: 15px; transition: border-color 0.3s; box-sizing: border-box; background: #f8f9fa; }
+        input:focus, select:focus { border-color: #3498db; outline: none; background: white; }
+        .specialty-box { display: none; background: #f4f6f7; padding: 15px; border-radius: 8px; margin-top: 15px; border-left: 4px solid #3498db; }
+        button { width: 100%; padding: 15px; margin-top: 30px; background-color: #27ae60; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+        button:hover { background-color: #219150; }
+        button:disabled { background-color: #95a5a6; cursor: not-allowed; }
+        .status-msg { display: none; padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center; font-weight: bold; }
+        .success { color: #27ae60; background: #e8f8f5; border: 1px solid #a3e4d7; }
+        .error { color: #c0392b; background: #fdedec; border: 1px solid #f5b7b1; }
+    </style>
+</head>
+<body>
+
+    <div class="register-card">
+
+<a href="home.html" style="display: inline-block; margin-bottom: 15px; text-decoration: none; color: #2980b9; font-weight: bold; font-size: 14px; background: #ebf5fb; padding: 8px 14px; border-radius: 8px; transition: 0.2s;">
+    &larr; Επιστροφή στην Αρχική
+</a>
+
+        <h2>Εγγραφή Επαγγελματία</h2>
+        <p class="subtitle">Δημιουργήστε επαγγελματικό λογαριασμό στο SmartBooking</p>
+
+        <div class="form-row">
+            <div><label>Όνομα / Επωνυμία</label><input type="text" id="firstName" placeholder="π.χ. Στέφανος" required></div>
+            <div><label>Επώνυμο</label><input type="text" id="lastName" placeholder="π.χ. Παπαδόπουλος" required></div>
+        </div>
+
+        <div class="full-width">
+            <label>Email (για σύνδεση στην εφαρμογή)</label>
+            <input type="email" id="email" placeholder="stefanos@clinic.gr" required>
+        </div>
+
+        <div class="full-width">
+            <label>Τηλέφωνο Επικοινωνίας Επιχείρησης</label>
+            <input type="tel" id="phone" placeholder="π.χ. 6981234567 ή 2101234567" required>
+        </div>
+
+        <div class="full-width">
+            <label>Κωδικός Πρόσβασης</label>
+            <input type="password" id="password" placeholder="••••••••" required>
+        </div>
+
+        <div class="full-width">
+            <label for="profession">Επάγγελμα / Κατηγορία Υπηρεσίας</label>
+            <select id="profession" name="profession" onchange="toggleSpecialty()" required>
+                <option value="" disabled selected>Επιλέξτε επάγγελμα...</option>
+                <option value="Ιατρείο">Γιατρός / Ιατρείο</option>
+                <option value="Συνεργείο">Μηχανικός Αυτοκινήτων / Συνεργείο</option>
+                <option value="Ξενοδοχείο">Ρεσεψιόν Ξενοδοχείου</option>
+                <option value="Ταβέρνα">Εστιατόριο / Ταβέρνα</option>
+            </select>
+        </div>
+
+        <!-- Εμφανίζεται ΜΟΝΟ αν επιλέξει Γιατρός / Ιατρείο -->
+        <div id="specialtyContainer" class="specialty-box">
+            <label for="docSpecialty">🩺 Ειδικότητα Γιατρού</label>
+            <select id="docSpecialty">
+                <option value="Καρδιολόγος">Καρδιολόγος</option>
+                <option value="Παιδίατρος">Παιδίατρος</option>
+                <option value="Παθολόγος">Παθολόγος</option>
+                <option value="Ουρολόγος">Ουρολόγος</option>
+                <option value="Ψυχολόγος">Ψυχολόγος</option>
+                <option value="Γυναικολόγος">Γυναικολόγος</option>
+            </select>
+        </div>
+
+        <button id="regBtn" onclick="registerAdmin()">Ολοκλήρωση Εγγραφής</button>
+
+        <div id="successMsg" class="status-msg success">✔️ Η εγγραφή ολοκληρώθηκε! Μπορείτε πλέον να συνδεθείτε από την Android εφαρμογή.</div>
+        <div id="errorMsg" class="status-msg error">❌ Σφάλμα κατά την εγγραφή.</div>
+    </div>
+
+    <script>
+        function toggleSpecialty() {
+            const profession = document.getElementById("profession").value;
+            const specialtyBox = document.getElementById("specialtyContainer");
+            if (profession === "Ιατρείο") {
+                specialtyBox.style.display = "block";
+            } else {
+                specialtyBox.style.display = "none";
+            }
+        }
+
+        async function registerAdmin() {
+            const firstName = document.getElementById("firstName").value.trim();
+            let lastName = document.getElementById("lastName").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const password = document.getElementById("password").value;
+            const profession = document.getElementById("profession").value;
+
+            document.getElementById("successMsg").style.display = "none";
+            document.getElementById("errorMsg").style.display = "none";
+
+            if (!firstName || !lastName || !email || !phone || !password || !profession) {
+                alert("⚠️ Παρακαλώ συμπληρώστε όλα τα πεδία (συμπεριλαμβανομένου του τηλεφώνου)!");
+                return;
+            }
+
+            // Αν είναι Γιατρός, αποθηκεύουμε την ειδικότητά του δίπλα στο επώνυμο
+            if (profession === "Ιατρείο") {
+                const specialty = document.getElementById("docSpecialty").value;
+                lastName = `${lastName} (${specialty})`;
+            }
+
+            document.getElementById("regBtn").disabled = true;
+
+        
+            try {
+                const payload = {
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                    phone: phone,
+                    password: password,
+                    profession: profession
+                };
+
+                const response = await fetch('http://localhost:8080/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || "Αποτυχία εγγραφής.");
+                }
+
+                document.getElementById("successMsg").style.display = "block";
+                document.querySelectorAll("input").forEach(el => el.value = "");
+                document.getElementById("profession").value = "";
+                toggleSpecialty();
+            }
+            catch (err) {
+                document.getElementById("errorMsg").innerText = "❌ " + err.message;
+                document.getElementById("errorMsg").style.display = "block";
+            } finally {
+                document.getElementById("regBtn").disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

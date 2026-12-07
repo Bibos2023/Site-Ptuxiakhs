@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBooking - Οι Κρατήσεις μου</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #e9ecef; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; padding: 40px 20px; box-sizing: border-box; }
+        .container-card { background: white; padding: 35px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 560px; }
+        h2 { text-align: center; color: #2c3e50; margin-top: 0; margin-bottom: 8px; font-size: 24px; }
+        p.subtitle { text-align: center; color: #7f8c8d; font-size: 14px; margin-bottom: 25px; }
+        .form-row { display: flex; gap: 10px; margin-bottom: 15px; }
+        .form-row > div { flex: 1; }
+        label { font-size: 13px; font-weight: 600; color: #7f8c8d; text-transform: uppercase; margin-bottom: 5px; display: block; }
+        input { width: 100%; padding: 12px; border: 2px solid #ecf0f1; border-radius: 8px; font-size: 15px; box-sizing: border-box; background: #f8f9fa; }
+        input:focus { border-color: #3498db; outline: none; background: white; }
+        .search-btn { width: 100%; padding: 14px; background-color: #2980b9; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+        .search-btn:hover { background-color: #2471a3; }
+
+        #resultsContainer { margin-top: 25px; }
+        .booking-item { background: #f8f9fa; border: 1px solid #e1e8ed; border-left: 5px solid #2980b9; border-radius: 10px; padding: 18px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; gap: 15px; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+        .booking-info h4 { margin: 0 0 6px 0; color: #2c3e50; font-size: 17px; }
+        .booking-info p { margin: 4px 0; color: #555; font-size: 14px; }
+        .cancel-btn { background-color: #e74c3c; color: white; border: none; padding: 10px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+        .cancel-btn:hover { background-color: #c0392b; }
+        .empty-msg { text-align: center; color: #7f8c8d; padding: 20px; background: #f8f9fa; border-radius: 8px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="container-card">
+
+        <a href="home.html" style="display: inline-block; margin-bottom: 15px; text-decoration: none; color: #2980b9; font-weight: bold; font-size: 14px; background: #ebf5fb; padding: 8px 14px; border-radius: 8px; transition: 0.2s;">
+            &larr; Επιστροφή στην Αρχική
+        </a>
+
+        <h2>Οι Κρατήσεις μου</h2>
+        <p class="subtitle">Εισάγετε το Email και το Τηλέφωνό σας για προβολή ή ακύρωση ραντεβού</p>
+
+        <div class="form-row">
+            <div>
+                <label>Email</label>
+                <input type="email" id="searchEmail" placeholder="π.χ. giorgos@example.com" required>
+            </div>
+            <div>
+                <label>Τηλέφωνο</label>
+                <input type="tel" id="searchPhone" placeholder="π.χ. 6971234567" required>
+            </div>
+        </div>
+
+        <button class="search-btn" onclick="fetchMyBookings()">🔍 Αναζήτηση Κρατήσεων</button>
+
+        <div id="resultsContainer"></div>
+    </div>
+
+    <script>
+        async function fetchMyBookings() {
+            const email = document.getElementById("searchEmail").value.trim();
+            const phone = document.getElementById("searchPhone").value.trim();
+            const container = document.getElementById("resultsContainer");
+
+            if (!email || !phone) {
+                alert("⚠️ Παρακαλώ συμπληρώστε και το Email και το Τηλέφωνό σας!");
+                return;
+            }
+
+            container.innerHTML = '<div class="empty-msg">⏳ Αναζήτηση κρατήσεων...</div>';
+
+            try {
+                const url = `http://localhost:8080/booking-details/my-bookings?email=${encodeURIComponent(email)}&phone=${encodeURIComponent(phone)}`;
+                const response = await fetch(url);
+                if (!response.ok) throw new Error("Σφάλμα κατά την ανάκτηση των κρατήσεων.");
+
+                const details = await response.json();
+                container.innerHTML = "";
+
+                if (details.length === 0) {
+                    container.innerHTML = '<div class="empty-msg">Δεν βρέθηκαν ενεργές κρατήσεις με αυτά τα στοιχεία.</div>';
+                    return;
+                }
+
+                details.forEach(item => {
+                    const booking = item.booking;
+                    const serviceName = booking.service ? booking.service.name : "Ραντεβού";
+                    const dateTime = booking.bookingDatetime ? booking.bookingDatetime.replace("T", " ") : "";
+                    const proInfo = (item.preferences && item.preferences.selected_professional)
+                        ? item.preferences.selected_professional
+                        : "Επαγγελματίας πλατφόρμας";
+
+                    const card = document.createElement("div");
+                    card.className = "booking-item";
+                    card.id = `booking-card-${booking.id}`;
+                    card.innerHTML = `
+                        <div class="booking-info">
+                            <h4>📌 ${serviceName}</h4>
+                            <p>📅 <strong>Ημερομηνία:</strong> ${dateTime}</p>
+                            <p>👨‍💼 <strong>Επαγγελματίας:</strong> ${proInfo}</p>
+                        </div>
+                        <button class="cancel-btn" onclick="cancelBooking(${booking.id})">🗑️ Ακύρωση</button>
+                    `;
+                    container.appendChild(card);
+                });
+
+            } catch (err) {
+                container.innerHTML = `<div class="empty-msg" style="color:#c0392b;">❌ ${err.message}</div>`;
+            }
+        }
+
+        async function cancelBooking(bookingId) {
+            const email = document.getElementById("searchEmail").value.trim();
+            const phone = document.getElementById("searchPhone").value.trim();
+
+            if (!email || !phone) {
+                alert("⚠️ Απαιτούνται το Email και το Τηλέφωνο για επιβεβαίωση κυριότητας της κράτησης!");
+                return;
+            }
+
+            if (!confirm("Είστε σίγουροι ότι θέλετε να ακυρώσετε αυτό το ραντεβού;")) {
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `http://localhost:8080/bookings/customer/${bookingId}?email=${encodeURIComponent(email)}&phone=${encodeURIComponent(phone)}`,
+                    { method: 'DELETE' }
+                );
+
+                if (!response.ok) {
+                    const serverMsg = await response.text();
+                    throw new Error(serverMsg || "Αποτυχία ακύρωσης ραντεβού.");
+                }
+
+                const card = document.getElementById(`booking-card-${bookingId}`);
+                if (card) card.remove();
+
+                const container = document.getElementById("resultsContainer");
+                if (container.children.length === 0) {
+                    container.innerHTML = '<div class="empty-msg" style="color:#27ae60;">✔️ Όλα τα ραντεβού ακυρώθηκαν επιτυχώς!</div>';
+                } else {
+                    alert("✔️ Το ραντεβού ακυρώθηκε επιτυχώς!");
+                }
+            } catch (err) {
+                alert("❌ Σφάλμα: " + err.message);
+            }
+        }
+    </script>
+</body>
+</html>
